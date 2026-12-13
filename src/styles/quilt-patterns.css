@@ -342,3 +342,9 @@
 .block-detail-header .fabric-picker {
   margin-top: var(--space-md);
 }
+
+@media (max-width: 768px) {
+  .fabric-swatch {
+    padding: 11px 5px;
+  }
+}

@@ -141,4 +141,8 @@
   .cutlist-figure {
     max-width: 18rem;
   }
+
+  .cutlist-controls input {
+    font-size: 1rem;
+  }
 }
