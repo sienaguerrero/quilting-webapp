@@ -460,8 +460,37 @@ export function renderQuiltPlanner(container) {
     return null;
   }
 
+  function cellClass(cell) {
+    return `grid-cell${cell ? ` quilt-block quilt-block--${cell.blockId}` : ''}`;
+  }
+
+  function cellLabel(idx, cell, cols) {
+    const r = Math.floor(idx / cols) + 1;
+    const c = (idx % cols) + 1;
+    return `Row ${r}, column ${c}: ${cell ? BLOCK_REGISTRY[cell.blockId].name : 'empty'}`;
+  }
+
+  function renderCell(el, cell, cols) {
+    el.className = cellClass(cell);
+    el.setAttribute('aria-label', cellLabel(+el.dataset.idx, cell, cols));
+    el.removeAttribute('style');
+    el.innerHTML = '';
+    if (!cell) return;
+    if (BLOCK_BUILDERS[cell.blockId]) BLOCK_BUILDERS[cell.blockId](el);
+    applyPalette(el, cell.paletteId || state.palette);
+  }
+
+  function renderPreview(el) {
+    const id = el.closest('[data-block]').dataset.block;
+    el.removeAttribute('style');
+    el.innerHTML = '';
+    if (BLOCK_BUILDERS[id]) BLOCK_BUILDERS[id](el);
+    if (state.palette !== 'traditional') applyPalette(el, state.palette);
+  }
+
   function render() {
     const focused = focusSelector(document.activeElement);
+    const openSections = Array.from(container.querySelectorAll('details'), d => d.open);
     const est = LayoutEngine.estimateMaterials(
       state.bedSize, state.blockSize, state.sashingWidth, state.borderWidth
     );
@@ -575,13 +604,9 @@ export function renderQuiltPlanner(container) {
               aspect-ratio:${est.grid.actualWidth}/${est.grid.actualLength};
               ${state.sashingWidth ? 'background:var(--color-border);padding:2px;' : ''}
             ">
-              ${state.plan ? state.plan.flat().map((cell, i) => {
-                const cls = cell ? ` quilt-block quilt-block--${cell.blockId}` : '';
-                const r = Math.floor(i / est.grid.cols) + 1;
-                const c = (i % est.grid.cols) + 1;
-                const label = cell ? BLOCK_REGISTRY[cell.blockId].name : 'empty';
-                return `<button type="button" class="grid-cell${cls}" data-idx="${i}" aria-label="Row ${r}, column ${c}: ${label}"></button>`;
-              }).join('') : ''}
+              ${state.plan ? state.plan.flat().map((cell, i) =>
+                `<button type="button" class="${cellClass(cell)}" data-idx="${i}" aria-label="${cellLabel(i, cell, est.grid.cols)}"></button>`
+              ).join('') : ''}
             </div>
           </div>
           <p class="grid-hint">${state.selectedBlock ? 'Click cells to place blocks' : 'Select a block from the palette above'}</p>
@@ -775,11 +800,7 @@ export function renderQuiltPlanner(container) {
     `;
 
     // Render block previews in the palette
-    container.querySelectorAll('.palette-preview').forEach(el => {
-      const id = el.closest('[data-block]').dataset.block;
-      if (BLOCK_BUILDERS[id]) BLOCK_BUILDERS[id](el);
-      if (state.palette !== 'traditional') applyPalette(el, state.palette);
-    });
+    container.querySelectorAll('.palette-preview').forEach(renderPreview);
 
     // Render grid cells
     if (state.plan && est) {
@@ -787,11 +808,13 @@ export function renderQuiltPlanner(container) {
         const idx = +el.dataset.idx;
         const row = state.plan[Math.floor(idx / est.grid.cols)];
         const cell = row ? row[idx % est.grid.cols] : null;
-        if (!cell) return;
-        if (BLOCK_BUILDERS[cell.blockId]) BLOCK_BUILDERS[cell.blockId](el);
-        applyPalette(el, cell.paletteId || state.palette);
+        if (cell) renderCell(el, cell, est.grid.cols);
       });
     }
+
+    container.querySelectorAll('details').forEach((d, i) => {
+      if (i < openSections.length) d.open = openSections[i];
+    });
 
     // Event listeners
     const on = (id, evt, fn) => {
@@ -803,10 +826,18 @@ export function renderQuiltPlanner(container) {
     on('#pl-block', 'change', e => update({ blockSize: +e.target.value, plan: null }));
     on('#pl-sash', 'change', e => update({ sashingWidth: +e.target.value, plan: null }));
     on('#pl-border', 'change', e => update({ borderWidth: +e.target.value, plan: null }));
-    on('#pl-palette', 'change', e => update({ palette: e.target.value }));
+    on('#pl-palette', 'change', e => {
+      state.palette = e.target.value;
+      container.querySelectorAll('.palette-preview').forEach(renderPreview);
+    });
 
     container.querySelectorAll('.palette-block').forEach(btn => {
-      btn.addEventListener('click', () => update({ selectedBlock: btn.dataset.block }));
+      btn.addEventListener('click', () => {
+        state.selectedBlock = btn.dataset.block;
+        container.querySelectorAll('.palette-block').forEach(b => b.classList.toggle('selected', b === btn));
+        const hint = container.querySelector('.grid-hint');
+        if (hint) hint.textContent = 'Click cells to place blocks';
+      });
     });
 
     container.querySelectorAll('.grid-cell').forEach(el => {
@@ -816,7 +847,7 @@ export function renderQuiltPlanner(container) {
         const r = Math.floor(idx / est.grid.cols);
         const c = idx % est.grid.cols;
         LayoutEngine.placeBlock(state.plan, r, c, state.selectedBlock, state.palette);
-        render();
+        renderCell(el, state.plan[r][c], est.grid.cols);
       });
     });
 
