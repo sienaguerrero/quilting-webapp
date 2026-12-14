@@ -169,3 +169,9 @@
     #1a1a4e 23px, #1a1a4e 29px
   );
 }
+
+@media (max-width: 768px) {
+  .fibonacci-spiral {
+    overflow: hidden;
+  }
+}

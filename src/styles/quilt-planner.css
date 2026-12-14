@@ -451,15 +451,29 @@
 
 @media (max-width: 768px) {
   .planner-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .planner-setup,
+  .planner-blocks,
+  .planner-grid-preview,
+  .planner-math {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .planner-setup {
     position: static;
   }
 
+  .planner-field select {
+    font-size: 1rem;
+  }
+
   .block-palette-grid {
     grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    max-height: 320px;
+    overflow-y: auto;
   }
 
   .calc-grid {
