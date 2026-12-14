@@ -34,15 +34,16 @@ export function renderGeometry(container) {
       <div>
         <h3>Fibonacci Spiral</h3>
         <p>Some quilters use the golden ratio (φ ≈ 1.618) to plan proportions: border widths that grow by φ, blocks sized as golden rectangles, or spiral quilts built from Fibonacci squares.</p>
-        <div class="fibonacci-spiral">
-          <div class="fib-square fib-square--13"></div>
-          <div class="fib-square fib-square--8"></div>
-          <div class="fib-square fib-square--5"></div>
-          <div class="fib-square fib-square--3"></div>
-          <div class="fib-square fib-square--2"></div>
-          <div class="fib-square fib-square--1a"></div>
-          <div class="fib-square fib-square--1b"></div>
-        </div>
+        <svg class="fibonacci-spiral" viewBox="-0.1 -0.1 21.2 13.2" aria-hidden="true">
+          <rect x="8" y="0" width="13" height="13" />
+          <rect x="0" y="5" width="8" height="8" />
+          <rect x="0" y="0" width="5" height="5" />
+          <rect x="5" y="0" width="3" height="3" />
+          <rect x="6" y="3" width="2" height="2" />
+          <rect x="5" y="4" width="1" height="1" />
+          <rect x="5" y="3" width="1" height="1" />
+          <path d="M21 0 A13 13 0 0 1 8 13 A8 8 0 0 1 0 5 A5 5 0 0 1 5 0 A3 3 0 0 1 8 3 A2 2 0 0 1 6 5 A1 1 0 0 1 5 4 A1 1 0 0 1 6 3" />
+        </svg>
         <p class="fibonacci-label">1, 1, 2, 3, 5, 8, 13: the Fibonacci sequence in cloth</p>
       </div>
     </div>
